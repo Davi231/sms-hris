@@ -8,10 +8,12 @@ use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\DemoDataSeeder;
 use Database\Seeders\DevAccountSeeder;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 
-/* Seeder demo di server online: hanya bila DEMO_SERVER dinyalakan, password kuat, dan database belum berisi data asli. */
+/* Seeder demo di server: langsung jalan tanpa pengaturan .env; password tidak pernah lemah; data asli tidak tercampur. */
 
 const SERVER_PASSWORD = 'Uji-Klien-2026!x';
 
@@ -21,33 +23,70 @@ beforeEach(function () {
     foreach (array_keys(config('filesystems.disks')) as $disk) {
         Storage::fake($disk);
     }
-
-    $this->seed(DatabaseSeeder::class);
 });
 
 afterEach(fn () => Carbon::setTestNow());
 
-function asServer(bool $enabled = true, ?string $password = SERVER_PASSWORD): void
+function asServer(?string $password = null): void
 {
-    config(['hris.demo.server' => $enabled, 'hris.demo.password' => $password]);
+    config(['hris.demo.password' => $password]);
     app()->detectEnvironment(fn () => 'production');
 }
 
-it('refuses on a server that has not been marked as a demo server', function (string $seeder) {
-    asServer(enabled: false);
-    $users = User::query()->count();
+/** Jalankan seeder seperti di baris perintah server dan kembalikan keluarannya. */
+function seedOnServer(string $seeder = DemoDataSeeder::class): string
+{
+    expect(Artisan::call('db:seed', ['--class' => $seeder, '--force' => true, '--no-interaction' => true]))->toBe(0);
 
-    expect(fn () => app($seeder)->run())->toThrow(RuntimeException::class, 'DEMO_SERVER')->and(User::query()->count())->toBe($users);
-})->with([DemoDataSeeder::class, DevAccountSeeder::class]);
+    return Artisan::output();
+}
 
-it('refuses a missing or weak password on a server', function (?string $password, string $seeder) {
-    asServer(password: $password);
-    $users = User::query()->count();
+function demoAccounts(): Collection
+{
+    return User::query()->whereIn('username', [...array_values(DevAccountSeeder::ACCOUNTS), 'karyawan2', 'karyawan7', 'pelamar4'])->get();
+}
 
-    expect(fn () => app($seeder)->run())->toThrow(RuntimeException::class, 'DEMO_PASSWORD')->and(User::query()->count())->toBe($users);
-})->with([null, '', '123', 'pendek12345'])->with([DemoDataSeeder::class, DevAccountSeeder::class]);
+it('runs straight away on a freshly migrated server and prints the password it made', function () {
+    asServer();
+    $output = seedOnServer();
+    expect(preg_match('/PASSWORD SEMUA AKUN DEMO: (\S+)/', $output, $found))->toBe(1);
+    $password = $found[1];
+
+    $again = seedOnServer(); // memperpanjang jadwal; password tidak berubah dan tidak dicetak ulang
+    app()->detectEnvironment(fn () => 'testing'); // permintaan HTTP test tidak memakai CSRF
+    $accounts = demoAccounts();
+
+    expect($again)->not->toContain('PASSWORD SEMUA AKUN DEMO')->toContain('tidak berubah')
+        ->and(mb_strlen($password))->toBeGreaterThanOrEqual(12)
+        ->and($accounts->count())->toBeGreaterThan(24)
+        ->and($accounts->every(fn (User $u) => Hash::check($password, $u->password) && ! Hash::check('123', $u->password)))->toBeTrue()
+        ->and(User::query()->where('username', 'like', 'demo.%')->get()->every(fn (User $u) => ! $u->isActive()))->toBeTrue();
+
+    $this->post('/login', ['identity' => 'karyawan', 'password' => $password])->assertRedirect();
+    $this->post(route('att.clock'), ['type' => 'in', 'key' => 'srv-1', 'latitude' => '-6.1753924', 'longitude' => '106.8271528', 'accuracy' => 10])->assertSessionHas('feedback.type', 'success');
+    expect(AttendanceRecord::query()->whereDate('work_date', '2026-11-18')->where('needs_review', false)->exists())->toBeTrue();
+});
+
+it('never uses a weak password on a server, and says so', function () {
+    $this->seed(DatabaseSeeder::class);
+    asServer('123');
+    $output = seedOnServer();
+
+    expect($output)->toContain('terlalu pendek')->toContain('PASSWORD SEMUA AKUN DEMO')
+        ->and(demoAccounts()->contains(fn (User $u) => Hash::check('123', $u->password)))->toBeFalse();
+});
+
+it('uses a long DEMO_PASSWORD when one is set, without printing it', function () {
+    $this->seed(DatabaseSeeder::class);
+    asServer(SERVER_PASSWORD);
+    $output = seedOnServer();
+
+    expect($output)->not->toContain(SERVER_PASSWORD)->and(demoAccounts()->every(fn (User $u) => Hash::check(SERVER_PASSWORD, $u->password)))->toBeTrue();
+});
 
 it('refuses a database that already holds real data', function (string $what, string $seeder) {
+    $this->seed(DatabaseSeeder::class);
+
     if ($what === 'account') {
         User::factory()->create(['email' => 'orang.asli@perusahaan.co.id']);
     } else {
@@ -58,39 +97,22 @@ it('refuses a database that already holds real data', function (string $what, st
     $users = User::query()->count();
     $employees = Employee::query()->count();
 
-    expect(fn () => app($seeder)->run())->toThrow(RuntimeException::class)
+    expect(fn () => app($seeder)->run())->toThrow(RuntimeException::class, 'data asli')
         ->and(User::query()->count())->toBe($users)->and(Employee::query()->count())->toBe($employees)->and(Client::query()->where('code', 'DEMO-CLI')->exists())->toBeFalse();
 })->with(['account', 'employee'])->with([DemoDataSeeder::class, DevAccountSeeder::class]);
 
-it('fills a fresh demo server with the strong password, can be run again, and allows clock in', function () {
+it('lets the role accounts be created alone on a server', function () {
     asServer();
-    app(DemoDataSeeder::class)->run();
-    app(DemoDataSeeder::class)->run(); // memperpanjang jadwal
-    app()->detectEnvironment(fn () => 'testing'); // permintaan HTTP test tidak memakai CSRF
+    $output = seedOnServer(DevAccountSeeder::class);
 
-    $accounts = User::query()->whereIn('username', [...array_values(DevAccountSeeder::ACCOUNTS), 'karyawan2', 'karyawan7', 'pelamar4'])->get();
-
-    expect($accounts->count())->toBeGreaterThan(24)
-        ->and($accounts->every(fn (User $u) => Hash::check(SERVER_PASSWORD, $u->password) && ! Hash::check('123', $u->password)))->toBeTrue()
-        ->and(User::query()->where('username', 'like', 'demo.%')->get()->every(fn (User $u) => ! $u->isActive()))->toBeTrue();
-
-    $this->post('/login', ['identity' => 'karyawan', 'password' => SERVER_PASSWORD])->assertRedirect();
-    $this->post(route('att.clock'), ['type' => 'in', 'key' => 'srv-1', 'latitude' => '-6.1753924', 'longitude' => '106.8271528', 'accuracy' => 10])->assertSessionHas('feedback.type', 'success');
-    expect(AttendanceRecord::query()->whereDate('work_date', '2026-11-18')->where('needs_review', false)->exists())->toBeTrue();
-});
-
-it('lets the role accounts be created alone on a fresh demo server', function () {
-    asServer();
-    app(DevAccountSeeder::class)->run();
-
-    expect(User::query()->where('username', 'hr')->sole()->password)->not->toBeEmpty()
-        ->and(Hash::check(SERVER_PASSWORD, User::query()->where('username', 'superadmin')->sole()->password))->toBeTrue();
+    expect(preg_match('/superadmin\s*\|\s*(\S+)\s*\|/', $output, $found))->toBe(1)
+        ->and(Hash::check($found[1], User::query()->where('username', 'superadmin')->sole()->password))->toBeTrue();
 });
 
 it('takes the site point from the environment file as well', function () {
     config(['hris.demo.latitude' => '-7.2574719', 'hris.demo.longitude' => '112.7520883']);
-    asServer();
-    app(DemoDataSeeder::class)->run();
+    asServer(SERVER_PASSWORD);
+    seedOnServer();
     app()->detectEnvironment(fn () => 'testing');
 
     $this->post('/login', ['identity' => 'karyawan', 'password' => SERVER_PASSWORD]);

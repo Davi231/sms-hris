@@ -165,13 +165,6 @@ it('moves the demo site to the given point so clock in counts as inside the radi
     expect($record->needs_review)->toBeFalse()->and($record->exceptions)->toBe([]);
 });
 
-it('refuses to run outside local and testing', function () {
-    $this->app->detectEnvironment(fn () => 'production');
-    $before = User::query()->count();
-
-    expect(fn () => app(DemoDataSeeder::class)->run())->toThrow(RuntimeException::class)->and(User::query()->count())->toBe($before);
-});
-
 it('is not part of the default database seeder', function () {
     expect(file_get_contents(database_path('seeders/DatabaseSeeder.php')))->not->toContain('DemoDataSeeder');
 });

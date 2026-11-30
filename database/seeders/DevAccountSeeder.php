@@ -26,10 +26,9 @@ use Illuminate\Support\Facades\DB;
  *
  *   php artisan db:seed --class=DevAccountSeeder
  *
- * Di local/testing password "123"; di server hanya bila diizinkan DemoGate (DEMO_SERVER, DEMO_PASSWORD, database
- * tanpa data asli), karena role diaktifkan tanpa reviu orang kedua (DEC-08). Aman dijalankan berulang: akun yang
- * sudah ada tidak direset, dan akun lain yang kebetulan memakai username yang sama tidak disentuh. Role yang sudah
- * aktif tidak diubah.
+ * Password dan syarat database diatur DemoGate (di local "123"; di server acak, dan hanya pada database tanpa data
+ * asli). Role diaktifkan tanpa reviu orang kedua (DEC-08). Aman dijalankan berulang: akun yang sudah ada tidak
+ * direset, dan akun lain yang kebetulan memakai username yang sama tidak disentuh. Role yang sudah aktif tidak diubah.
  */
 class DevAccountSeeder extends Seeder
 {
@@ -68,10 +67,11 @@ class DevAccountSeeder extends Seeder
     /** Dipanggil DemoDataSeeder: database sudah diperiksa, dan proyek untuk akun klien dibuat sesudahnya. */
     public bool $withinDemo = false;
 
+    /** Ada akun baru pada jalan ini; hanya saat itu password boleh ditampilkan. */
+    private bool $created = false;
+
     public function run(): void
     {
-        DemoGate::password();
-
         if (! $this->withinDemo) {
             DemoGate::assertDisposableDatabase();
         }
@@ -92,8 +92,11 @@ class DevAccountSeeder extends Seeder
             AccessChange::apply($changed);
         });
 
-        // Password server tidak dicetak: sudah ada di .env dan tidak boleh tertinggal di log.
-        $password = DemoGate::onServer() ? '(DEMO_PASSWORD)' : DemoGate::password();
+        if (DemoGate::configuredTooShort()) {
+            $this->command?->warn('DEMO_PASSWORD terlalu pendek (minimal '.DemoGate::MIN_LENGTH.' karakter); dipakai password acak.');
+        }
+
+        $password = $this->created ? DemoGate::shown() : '(tidak berubah)';
         $this->command?->table(['Role', 'Username', 'Password'], collect(self::ACCOUNTS)->map(fn ($username, $key) => [RoleMatrix::roles()[$key]['name'], $username, $password])->values()->all());
         $this->command?->warn('Hanya untuk dev atau server demo. Buang database ini sebelum sistem dipakai sungguhan.');
     }
@@ -101,8 +104,6 @@ class DevAccountSeeder extends Seeder
     /** Akun dev tambahan (mis. karyawan2) dengan pola yang sama. Null bila username/email milik akun lain. */
     public function accountFor(string $username, string $key, string $name): ?User
     {
-        DemoGate::password();
-
         return DB::transaction(function () use ($username, $key, $name) {
             $changed = [];
             $user = $this->ensure($username, $key, $changed, $name);
@@ -158,6 +159,7 @@ class DevAccountSeeder extends Seeder
             'account_type' => $key === 'applicant' ? AccountType::Applicant : AccountType::Staff,
         ])->save();
 
+        $this->created = true;
         app(AuditLogger::class)->record('auth.account.created', object: $user, critical: true, metadata: ['channel' => 'console', 'reason' => self::REASON]);
 
         return $user;

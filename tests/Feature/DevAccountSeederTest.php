@@ -51,14 +51,6 @@ it('leaves an existing account with the same username untouched', function () {
         ->and(RoleAssignment::query()->where('user_id', $real->id)->exists())->toBeFalse();
 });
 
-it('refuses to run outside local and testing', function (string $environment) {
-    $this->app->detectEnvironment(fn () => $environment);
-    $before = User::query()->count();
-
-    expect(fn () => app(DevAccountSeeder::class)->run())->toThrow(RuntimeException::class)
-        ->and(User::query()->count())->toBe($before);
-})->with(['production', 'staging']);
-
 it('is not part of the default database seeder', function () {
     expect(file_get_contents(database_path('seeders/DatabaseSeeder.php')))->not->toContain('DevAccountSeeder');
 });

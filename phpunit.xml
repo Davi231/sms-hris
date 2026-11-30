@@ -33,7 +33,6 @@
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="BROADCAST_CONNECTION" value="null"/>
         <env name="CACHE_STORE" value="array"/>
-        <env name="DEMO_SERVER" value="false"/>
         <env name="DEMO_PASSWORD" value=""/>
         <env name="DEMO_LAT" value=""/>
         <env name="DEMO_LNG" value=""/>

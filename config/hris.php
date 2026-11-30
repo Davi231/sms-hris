@@ -49,10 +49,9 @@ return [
         'password' => env('SEED_ADMIN_PASSWORD'),
     ],
 
-    // Data demo (DemoDataSeeder, DevAccountSeeder). 'server' hanya untuk server uji dengan database yang akan dibuang;
-    // di server password wajib diisi (minimal 12 karakter). Titik site contoh boleh dikosongkan.
+    // Data demo (DemoDataSeeder, DevAccountSeeder). Semuanya opsional: di server, tanpa password (atau lebih pendek
+    // dari 12 karakter) dipakai password acak yang ditampilkan saat akun dibuat.
     'demo' => [
-        'server' => (bool) env('DEMO_SERVER', false),
         'password' => env('DEMO_PASSWORD'),
         'latitude' => env('DEMO_LAT'),
         'longitude' => env('DEMO_LNG'),

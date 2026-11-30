@@ -31,18 +31,18 @@ class DemoDataSeeder extends Seeder
 {
     public function run(): void
     {
-        DemoGate::password(); // menolak lebih dulu bila lingkungan ini tidak boleh diisi data demo
         DemoGate::assertDisposableDatabase();
+        $extending = Client::query()->where('code', DemoContext::CLIENT)->exists();
 
         $clock = Carbon::getTestNow();
 
         try {
-            DB::transaction(function () {
+            DB::transaction(function () use ($extending) {
                 $demo = new DemoContext($this->command);
                 $actors = new DemoActors($demo);
                 $actors->open();
 
-                if (Client::query()->where('code', DemoContext::CLIENT)->exists()) {
+                if ($extending) {
                     (new DemoTopUp($demo))->run();
                 } else {
                     (new DemoSetup($demo))->run();
@@ -53,7 +53,7 @@ class DemoDataSeeder extends Seeder
                 }
 
                 $actors->close();
-                $demo->summary();
+                $demo->summary($extending);
             });
         } finally {
             Carbon::setTestNow($clock);

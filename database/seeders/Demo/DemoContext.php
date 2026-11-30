@@ -165,13 +165,21 @@ final class DemoContext
         return $value === null || $value === '' || $value === false ? null : (string) $value;
     }
 
-    public function summary(): void
+    public function summary(bool $extending): void
     {
         $this->console?->newLine();
-        $password = DemoGate::onServer() ? 'DEMO_PASSWORD' : DemoGate::password();
-        $this->console?->table(['Username (password '.$password.')', 'Karyawan', 'Untuk diuji'], collect(self::PEOPLE)->map(fn (array $p, string $u) => [$u, $p[0], $p[3]])->values()->all());
+        // Password hanya benar untuk akun yang baru dibuat; saat memperpanjang jadwal tidak ada akun baru.
+        $password = $extending ? 'tidak berubah' : DemoGate::shown();
+        $this->console?->table(['Username', 'Karyawan', 'Untuk diuji'], collect(self::PEOPLE)->map(fn (array $p, string $u) => [$u, $p[0], $p[3]])->values()->all());
         $at = self::location();
         $this->console?->info("Titik site demo: {$at['latitude']}, {$at['longitude']} (radius {$at['radius']} m). Di luar radius, absensi tetap tercatat dan ditandai untuk ditinjau.");
         $this->console?->warn('Data contoh, hanya untuk dev atau server demo. Buang database ini sebelum sistem dipakai sungguhan.');
+
+        if ($extending) {
+            $this->console?->info('Password akun tidak berubah.');
+        } else {
+            $this->console?->info('PASSWORD SEMUA AKUN DEMO: '.$password);
+            $this->console?->warn('Catat sekarang. Akun lain: superadmin, hr, hrmanager, payroll, supervisor, pelamar, klien.');
+        }
     }
 }
