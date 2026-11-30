@@ -64,6 +64,8 @@ Bagian ini mencatat keputusan pemilik proyek yang berbeda dari `prd.md`. Ikuti b
 
 - **Menu Panduan (2026-11-30).** Di luar menu PRD J, atas permintaan pemilik proyek: menu Panduan di Management, tautan di halaman Aktivitas (Employee) dan header portal Client; Career tidak. Teks ditulis di kode (`app/Modules/Guide`, `id` dan `en`), tanpa tabel; topik hanya tampil untuk menu yang boleh dibuka. Menu atau alur yang berubah harus ikut memperbarui panduannya (test memeriksa bahwa label yang dikutip masih ada). Perlu dikonfirmasi ke client.
 
+- **Super Admin di database demo (2026-11-30).** Menyimpang dari aturan 12: `DemoDataSeeder` memberi Super Admin semua izin dan field (gaji, pajak, rekening, tiket rahasia). Berlaku hanya di database demo (`database/seeders/Demo/DemoSuperAdmin.php`); matriks role dan instalasi biasa tidak berubah. Jangan dibawa ke sistem operasional.
+
 ## Alur kerja per modul
 
 1. **Baca** hanya bagian modul di `prd.md` (`grep -n "^## \[ID\]" prd.md`), ditambah bagian C, F, H.3, L yang relevan. Jangan memuat seluruh PRD.

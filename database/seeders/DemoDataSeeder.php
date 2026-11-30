@@ -11,6 +11,7 @@ use Database\Seeders\Demo\DemoHiring;
 use Database\Seeders\Demo\DemoMonthClose;
 use Database\Seeders\Demo\DemoServices;
 use Database\Seeders\Demo\DemoSetup;
+use Database\Seeders\Demo\DemoSuperAdmin;
 use Database\Seeders\Demo\DemoTopUp;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
@@ -25,7 +26,7 @@ use Illuminate\Support\Facades\DB;
  * Dijalankan lagi, ia hanya memperpanjang jadwal (dan memindahkan titik site bila DEMO_LAT/DEMO_LNG diisi).
  * Data dibuat lewat Action modul (aturan, approval, dan audit berlaku) dengan jam aplikasi dimundurkan. Pelakunya tiga
  * akun bantu `demo.*` yang dinonaktifkan sesudah selesai. Semua nama, angka, tarif, dan aturan di sini CONTOH, bukan
- * keputusan client (DEC-01..09). Ikut menjalankan DevAccountSeeder.
+ * keputusan client (DEC-01..09). Ikut menjalankan DevAccountSeeder, dan memberi Super Admin semua akses (DemoSuperAdmin).
  */
 class DemoDataSeeder extends Seeder
 {
@@ -53,6 +54,11 @@ class DemoDataSeeder extends Seeder
                 }
 
                 $actors->close();
+
+                if ((new DemoSuperAdmin)->grant()) {
+                    $this->command?->warn('Super Admin database demo ini diberi semua akses, termasuk gaji dan pajak. Bila sedang masuk, masuk ulang.');
+                }
+
                 $demo->summary($extending);
             });
         } finally {

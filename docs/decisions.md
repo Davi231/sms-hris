@@ -194,6 +194,7 @@ Dicatat sesuai `CLAUDE.md` bagian "Keputusan pengguna yang menyimpang dari PRD".
 | NFR-01 | Keamanan: hashing, MFA admin, otorisasi server, pencabutan sesi | Hashing, otorisasi server, pencabutan sesi, throttle, dan audit tetap; MFA admin menunggu keputusan client | idem |
 | DEC-08 | Role matrix, MFA, kebijakan password | Nilai sementara: password minimum 8, MFA mati, status 2 nilai | `Parameters::defaults()` |
 | Bagian B, `[LEV]`, `[OVT]`, "Prioritas scope" | LEV dan OVT berprioritas P1; dapat menjadi P0 bila diperlukan sebagai input payroll | **P0** (2026-11-27): wajib rilis inti, urutan Fase 2 tetap. Perlu dikonfirmasi ke sponsor (DEC-09) | LEV selesai 2026-11-28; OVT selesai 2026-11-29 |
+| Aturan 12 / DEC-08 (Super Admin) | Super Admin bukan otomatis pembaca gaji atau keluhan rahasia | **2026-11-30:** hanya di database demo, Super Admin diberi semua izin dan field. Matriks role dan instalasi biasa tidak berubah | `database/seeders/Demo/DemoSuperAdmin.php` |
 | Bagian J (navigasi) | Management 12 menu; tidak ada menu panduan | **2026-11-30:** menu Panduan di Management, tautan di Aktivitas (Employee) dan header Client; Career tidak. Isi ditulis di kode. Perlu dikonfirmasi ke client | `app/Modules/Guide`, `config/navigation.php`, `ess::activity`, `layouts/client` |
 
 ## Terjawab

@@ -4,6 +4,9 @@ use App\Models\User;
 use App\Modules\Attendance\Models\AttendanceRecord;
 use App\Modules\Client\Models\Client;
 use App\Modules\Employee\Models\Employee;
+use App\Modules\Rbac\Database\Seeders\RoleMatrix;
+use App\Modules\Rbac\Models\Permission;
+use App\Modules\Rbac\Models\Role;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\DemoDataSeeder;
 use Database\Seeders\DevAccountSeeder;
@@ -65,6 +68,29 @@ it('runs straight away on a freshly migrated server and prints the password it m
     $this->post('/login', ['identity' => 'karyawan', 'password' => $password])->assertRedirect();
     $this->post(route('att.clock'), ['type' => 'in', 'key' => 'srv-1', 'latitude' => '-6.1753924', 'longitude' => '106.8271528', 'accuracy' => 10])->assertSessionHas('feedback.type', 'success');
     expect(AttendanceRecord::query()->whereDate('work_date', '2026-11-18')->where('needs_review', false)->exists())->toBeTrue();
+});
+
+/* Permintaan pemilik proyek: di database demo, Super Admin membuka semua akses (matriks role asli tidak berubah, lihat SuperAdminMenuTest). */
+it('lets the demo Super Admin open every menu, including salary and tax', function () {
+    asServer(SERVER_PASSWORD);
+    seedOnServer();
+    $role = Role::query()->where('key', 'super_admin')->sole();
+    $version = $role->current_version_id;
+    seedOnServer(); // diulang: tidak membuat versi role baru
+    app()->detectEnvironment(fn () => 'testing');
+
+    expect($role->fresh()->current_version_id)->toBe($version)
+        ->and($role->fresh()->currentVersion->permissionKeys())->toEqualCanonicalizing(Permission::query()->pluck('key')->all())
+        ->and($role->fresh()->currentVersion->fields->pluck('level', 'field_key')->all())->toEqualCanonicalizing(array_fill_keys(array_keys(RoleMatrix::FIELDS), 'edit'));
+
+    $this->post('/login', ['identity' => 'superadmin', 'password' => SERVER_PASSWORD])->assertRedirect(route('management.home'));
+    $routes = collect(config('navigation.management'))->flatMap(fn (array $item) => collect($item['routes'] ?? [])->pluck(0))->push('pay.salaries', 'guide.index');
+    $statuses = $routes->mapWithKeys(fn (string $name) => [$name => $this->get(route($name))->getStatusCode()]);
+
+    expect($statuses->reject(fn (int $status) => $status === 200)->all())->toBe([]);
+    $this->get(route('pay.index'))->assertSee(__('pay::pay.ui.new_period'));
+    $this->get(route('ben.index'))->assertSee(__('ben::ben.ui.save_program'));
+    $this->get('/guide')->assertSee(__('guide::management.payroll.title'))->assertSee(__('guide::management.tax.title'));
 });
 
 it('never uses a weak password on a server, and says so', function () {

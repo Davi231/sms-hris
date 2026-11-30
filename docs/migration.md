@@ -48,5 +48,7 @@ git pull && bash scripts/demo-server.sh
 
 Skrip membangun image, menjalankan migrasi, lalu `DemoDataSeeder`. Tanpa Docker: `php artisan migrate --force && php artisan db:seed --class=DemoDataSeeder --force`. Tidak perlu mengubah `.env`: password akun dibuat acak dan ditampilkan saat akun dibuat (`DEMO_PASSWORD` minimal 12 karakter bila ingin menentukan sendiri; yang lebih pendek diabaikan). Titik lokasi: `DEMO_LAT=.. DEMO_LNG=..` di depan perintah. Seeder menolak bila database sudah berisi akun, karyawan, atau klien asli. Menjalankan ulang hanya memperpanjang jadwal dan tidak mengganti password.
 
+Di database demo, `superadmin` diberi **semua akses** termasuk gaji, pajak, rekening, dan tiket rahasia (permintaan pemilik proyek; instalasi biasa tetap tanpa hak itu).
+
 ### Penghalang go-live: satu Super Admin buntu
 `rbac:bootstrap-admin` hanya membuat satu Super Admin. Penugasan role kritis (termasuk Super Admin kedua) harus disetujui orang lain pemegang `RBAC.approve`, yang hanya ada pada Super Admin; jadi tidak pernah dapat disetujui. Perlu jalur dua admin pertama sebelum go-live (belum dibuat, DEC-08).
