@@ -1,0 +1,38 @@
+<?php
+
+return [
+    'ui' => [
+        'title' => 'Guide',
+        'description' => 'How to use the menus you have access to.',
+        'search' => 'Search the guide',
+        'search_placeholder' => 'For example: leave, clock in, contract',
+        'search_button' => 'Search',
+        'no_results_title' => 'No matching topic',
+        'no_results_body' => 'Try another word or clear the search.',
+        'steps' => 'Steps',
+        'notes' => 'Good to know',
+        'open_menu' => 'Open this menu',
+        'back' => 'All topics',
+        'other_topics' => 'Other topics',
+    ],
+    'group' => [
+        'start' => 'Getting started',
+        'daily' => 'Daily work',
+        'requests' => 'Requests',
+        'mine' => 'My records',
+        'support' => 'Help',
+        'client' => 'Client Portal',
+        'dashboard' => 'Dashboard',
+        'inbox' => 'Inbox',
+        'people_organization' => 'People & Organization',
+        'clients_projects' => 'Clients & Projects',
+        'time' => 'Time',
+        'work_kpi' => 'Work & KPI',
+        'recruitment' => 'Recruitment',
+        'compensation' => 'Compensation',
+        'hr_administration' => 'HR Administration',
+        'helpdesk' => 'Helpdesk',
+        'reports' => 'Reports',
+        'settings' => 'Settings',
+    ],
+];

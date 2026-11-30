@@ -1,0 +1,42 @@
+<?php
+
+return [
+    'status' => [
+        'new' => 'Baru',
+        'responded' => 'Ditanggapi',
+    ],
+    'ui' => [
+        'title' => 'Ringkasan Proyek',
+        'no_project_title' => 'Belum ada proyek',
+        'no_project_body' => 'Akses proyek Anda belum disiapkan. Hubungi PT Sadawira Multi Solusi.',
+        'project' => 'Proyek',
+        'site' => 'Site',
+        'from' => 'Dari',
+        'to' => 'Sampai',
+        'fulfillment' => 'Pemenuhan tenaga kerja',
+        'all_sites' => 'Semua site',
+        'attendance' => 'Ringkasan kehadiran',
+        'present_of' => ':present dari :scheduled hadir',
+        'placements' => 'Penempatan (:count)',
+        'export' => 'Ekspor CSV',
+        'reports' => 'Laporan kerja disetujui',
+        'no_reports' => 'Belum ada laporan yang disetujui pada periode ini.',
+        'feedback' => 'Evaluasi layanan',
+        'rating' => 'Nilai',
+        'no_rating' => 'Tanpa nilai',
+        'message' => 'Catatan',
+        'send' => 'Kirim',
+        'response' => 'Tanggapan',
+        'sent_ok' => 'Terkirim.',
+        'inbox' => 'Evaluasi klien',
+        'no_feedback_title' => 'Belum ada evaluasi',
+        'no_feedback_body' => 'Evaluasi dari klien akan tampil di sini.',
+    ],
+    'errors' => [
+        'site' => 'Pilih site yang termasuk akses Anda.',
+        'message' => 'Catatan wajib diisi, maksimal 2.000 karakter.',
+        'rating' => 'Nilai 1 sampai 5.',
+        'response' => 'Tanggapan wajib diisi.',
+        'responded' => 'Evaluasi sudah ditanggapi.',
+    ],
+];

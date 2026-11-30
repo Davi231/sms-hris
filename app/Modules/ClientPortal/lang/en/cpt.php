@@ -1,0 +1,42 @@
+<?php
+
+return [
+    'status' => [
+        'new' => 'New',
+        'responded' => 'Responded',
+    ],
+    'ui' => [
+        'title' => 'Project overview',
+        'no_project_title' => 'No projects',
+        'no_project_body' => 'Your project access is not set up yet. Contact PT Sadawira Multi Solusi.',
+        'project' => 'Project',
+        'site' => 'Site',
+        'from' => 'From',
+        'to' => 'To',
+        'fulfillment' => 'Workforce fulfillment',
+        'all_sites' => 'All sites',
+        'attendance' => 'Attendance summary',
+        'present_of' => ':present of :scheduled present',
+        'placements' => 'Placements (:count)',
+        'export' => 'Export CSV',
+        'reports' => 'Approved work reports',
+        'no_reports' => 'No approved reports in this period.',
+        'feedback' => 'Service feedback',
+        'rating' => 'Rating',
+        'no_rating' => 'No rating',
+        'message' => 'Message',
+        'send' => 'Send',
+        'response' => 'Response',
+        'sent_ok' => 'Sent.',
+        'inbox' => 'Client feedback',
+        'no_feedback_title' => 'No feedback yet',
+        'no_feedback_body' => 'Client feedback will appear here.',
+    ],
+    'errors' => [
+        'site' => 'Choose a site within your access.',
+        'message' => 'A message is required, up to 2,000 characters.',
+        'rating' => 'Rating from 1 to 5.',
+        'response' => 'A response is required.',
+        'responded' => 'This feedback already has a response.',
+    ],
+];

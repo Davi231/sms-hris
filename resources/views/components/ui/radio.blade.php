@@ -1,0 +1,19 @@
+@props(['wrapperClass' => null, 'label', 'name', 'value', 'id' => null, 'hint' => null, 'error' => null, 'required' => false, 'disabled' => false])
+
+@php
+    $id ??= $name.'-'.$value;
+    $describedBy = trim(($hint ? "{$id}-hint " : '').($error ? "{$id}-error" : ''));
+@endphp
+
+<x-ui.field :label="$label" :id="$id" :hint="$hint" :error="$error" :required="$required" :inline="true" :class="$wrapperClass">
+    <input type="radio" id="{{ $id }}" name="{{ $name }}" value="{{ $value }}"
+           @disabled($disabled) @required($required)
+           @if ($error) aria-invalid="true" @endif
+           @if ($describedBy) aria-describedby="{{ $describedBy }}" @endif
+           {{ $attributes->class([
+               'ui-radio size-5 shrink-0 cursor-pointer appearance-none rounded-full border bg-white transition',
+               'border-field hover:border-royal checked:border-royal checked:bg-royal' => ! $error,
+               'border-danger bg-danger-bg checked:bg-danger' => $error,
+               'disabled:cursor-not-allowed disabled:bg-light disabled:opacity-60',
+           ]) }}>
+</x-ui.field>

@@ -1,0 +1,38 @@
+<?php
+
+return [
+    'ui' => [
+        'title' => 'Panduan',
+        'description' => 'Petunjuk pemakaian untuk menu yang dapat Anda buka.',
+        'search' => 'Cari panduan',
+        'search_placeholder' => 'Misalnya: cuti, clock in, kontrak',
+        'search_button' => 'Cari',
+        'no_results_title' => 'Tidak ada topik yang cocok',
+        'no_results_body' => 'Coba kata lain atau hapus pencarian.',
+        'steps' => 'Langkah',
+        'notes' => 'Perlu diketahui',
+        'open_menu' => 'Buka menu ini',
+        'back' => 'Semua topik',
+        'other_topics' => 'Topik lain',
+    ],
+    'group' => [
+        'start' => 'Memulai',
+        'daily' => 'Sehari-hari',
+        'requests' => 'Pengajuan',
+        'mine' => 'Data saya',
+        'support' => 'Bantuan',
+        'client' => 'Portal Klien',
+        'dashboard' => 'Dashboard',
+        'inbox' => 'Kotak Masuk',
+        'people_organization' => 'Orang & Organisasi',
+        'clients_projects' => 'Klien & Proyek',
+        'time' => 'Waktu',
+        'work_kpi' => 'Pekerjaan & KPI',
+        'recruitment' => 'Rekrutmen',
+        'compensation' => 'Kompensasi',
+        'hr_administration' => 'Administrasi HR',
+        'helpdesk' => 'Helpdesk',
+        'reports' => 'Laporan',
+        'settings' => 'Pengaturan',
+    ],
+];

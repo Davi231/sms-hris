@@ -1,0 +1,167 @@
+@import 'tailwindcss';
+@import './fonts.css';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+/*
+ * Design system SMS HRIS. Sumber visual: docs/design/moodboard.png; aturan:
+ * CLAUDE.md bagian "UI dan design system". Semua warna, font, radius, dan
+ * bayangan didefinisikan DI SINI saja; komponen hanya memakai nama token
+ * (bg-royal, rounded-card, shadow-soft, ...), tidak boleh menulis hex.
+ *
+ * Kontras (AA, dihitung dan dijaga tests/Feature/Ui/DesignTokensTest.php):
+ *   teks putih di atas accent 2.36:1 dan di atas bright 3.94:1 -> DILARANG.
+ *   tombol aksen = teks navy di atas accent (6.75:1).
+ *   tombol primer = putih di atas royal (8.56:1).
+ *   tautan/teks kecil bertinta biru = royal, bukan bright.
+ */
+@theme {
+    /* Tipografi */
+    --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
+    --font-display: 'Plus Jakarta Sans Variable', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+
+    /* Warna merek (CLAUDE.md) */
+    --color-navy: #0b1f4d;
+    --color-royal: #164a96;
+    --color-bright: #1e7bff;
+    --color-soft: #5eb6ff;
+    --color-light: #eef4ff;
+    --color-surface: #f5f8ff;
+    --color-accent: #ff8a00;
+    --color-accent-soft: #ffc166;
+    /* Aksen lebih gelap: boleh dengan teks putih tebal >= 14 pt (4.29:1, teks besar) */
+    --color-accent-strong: #c25e00;
+    /* Cincin kehadiran dan penanda berhasil non-teks (dari screenshot); teks status memakai approved */
+    --color-success: #52b788;
+
+    /* Netral turunan */
+    --color-muted: #4a5a7a; /* teks sekunder: 6.9:1 di putih */
+    --color-field: #6f7f9f; /* garis input dan kontrol: 4.0:1 di putih (>= 3:1) */
+    --color-line: #dce5f5; /* pemisah dekoratif */
+    --color-on-navy: #c7d2ea; /* teks sekunder di atas navy: 10.5:1 */
+
+    /* Status: selalu dipasangkan dengan teks atau ikon, tidak hanya warna */
+    --color-pending: #8a4b00;
+    --color-pending-bg: #fff0d1;
+    --color-approved: #0b6b3f;
+    --color-approved-bg: #ddf5e8;
+    --color-new: #5b3fb5;
+    --color-new-bg: #ece6fb;
+    --color-danger: #b3261e;
+    --color-danger-bg: #fde8e6;
+
+    /* Bentuk */
+    --radius-card: 1rem; /* kartu: rounded-2xl */
+    --radius-control: 0.75rem; /* tombol dan input: rounded-xl */
+    --radius-pill: 9999px;
+
+    /* Bayangan lembut berlapis */
+    --shadow-soft: 0 1px 2px rgb(11 31 77 / 0.04), 0 4px 12px rgb(11 31 77 / 0.05), 0 12px 28px rgb(11 31 77 / 0.05);
+    --shadow-raised: 0 2px 4px rgb(11 31 77 / 0.06), 0 10px 24px rgb(11 31 77 / 0.1), 0 24px 56px rgb(11 31 77 / 0.12);
+    --shadow-inset-line: inset 0 -1px 0 rgb(255 255 255 / 0.08);
+}
+
+@layer base {
+    html {
+        color-scheme: light;
+        -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+        @apply bg-surface font-sans text-navy antialiased;
+    }
+
+    h1,
+    h2,
+    h3 {
+        @apply font-display;
+    }
+
+    /* Fokus terlihat di semua elemen interaktif; di latar gelap pakai .on-dark */
+    :focus-visible {
+        @apply outline-2 outline-offset-2 outline-bright;
+    }
+
+    .on-dark :focus-visible {
+        @apply outline-white;
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        ::before,
+        ::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
+    }
+}
+
+/*
+ * Portal Employee dikunci tampilan ponsel (kolom 430 px): varian sm: tidak berlaku di dalam .phone-app walau layarnya lebar, sehingga halaman
+ * bersama tetap satu kolom dengan target sentuh 44 px. :where() menjaga bobot selektor sama seperti bawaan.
+ */
+@custom-variant sm {
+    @media (width >= 40rem) {
+        &:where(:not(.phone-app *)) {
+            @slot;
+        }
+    }
+}
+
+/* Gradasi navy -> royal untuk banner dan header */
+@utility bg-hero {
+    background-image: linear-gradient(135deg, var(--color-navy) 0%, var(--color-royal) 100%);
+}
+
+/* Tanda centang dan titik pada checkbox/radio kustom (tanpa hex: pakai kata kunci warna) */
+@layer components {
+    .ui-check:checked {
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 16 16' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+        background-size: 100% 100%;
+    }
+
+    .ui-radio:checked {
+        background-image: radial-gradient(circle, white 0 32%, transparent 36%);
+    }
+}
+
+/* State memuat formulir (resources/js/busy-forms.js): pemutar pada tombol pengirim. */
+@keyframes busy-spin {
+    to {
+        rotate: 360deg;
+    }
+}
+
+@layer components {
+    form[aria-busy='true'] {
+        cursor: progress;
+    }
+
+    [data-busy] {
+        opacity: 0.75;
+    }
+
+    [data-busy]::after {
+        content: '';
+        flex: none;
+        width: 1em;
+        height: 1em;
+        border: 2px solid currentColor;
+        border-right-color: transparent;
+        border-radius: 9999px;
+        animation: busy-spin 0.7s linear infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        [data-busy]::after {
+            animation: none;
+        }
+    }
+}

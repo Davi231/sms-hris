@@ -1,0 +1,35 @@
+<?php
+
+return [
+    'ui' => [
+        'title' => 'Audit log',
+        'description' => 'Trail of critical actions and the security log. Read-only; entries cannot be changed or deleted. Reading, exporting and reviewing are recorded too.',
+        'time' => 'Time',
+        'actor' => 'Actor',
+        'action' => 'Action',
+        'object' => 'Object',
+        'result' => 'Result',
+        'critical' => 'Critical',
+        'critical_only' => 'Critical only',
+        'all' => 'All',
+        'domain' => 'Domain',
+        'from' => 'From date',
+        'to' => 'To date',
+        'export' => 'Export CSV',
+        'export_note' => 'The export contains only entries you may see, with secrets redacted and IPs masked, and is recorded as a critical action.',
+        'review' => 'Record a review',
+        'review_note' => 'Review note',
+        'review_record' => 'Record review',
+        'review_recorded' => 'Review recorded.',
+        'entry' => 'Audit entry',
+        'scope' => 'Scope',
+        'correlation' => 'Correlation ID',
+        'metadata' => 'Metadata (redacted)',
+        'back' => 'Back to the audit log',
+    ],
+    'result' => [
+        'success' => 'Success',
+        'denied' => 'Denied',
+        'failed' => 'Failed',
+    ],
+];

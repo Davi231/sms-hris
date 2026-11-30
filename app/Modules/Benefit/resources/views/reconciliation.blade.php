@@ -1,0 +1,6 @@
+<x-layouts.management :title="__('ben::ben.ui.reconciliation')" :breadcrumbs="[['label' => __('common.nav.management.compensation')], ['label' => __('ben::ben.ui.title'), 'href' => route('ben.index')], ['label' => __('ben::ben.ui.reconciliation')]]">
+    @if ($period)
+        <x-ui.card class="mb-4"><form method="GET" action="{{ route('ben.reconciliation') }}" class="flex flex-wrap items-end gap-3"><div class="w-64"><x-ui.select name="period" :label="__('ben::ben.ui.period')">@foreach ($periods as $p)<option value="{{ $p->id }}" @selected($p->id === $period->id)>{{ $p->code }}</option>@endforeach</x-ui.select></div><x-ui.button type="submit" variant="secondary">{{ __('common.ui.apply') }}</x-ui.button></form></x-ui.card>
+        <x-ui.card>@forelse ($exceptions as $x)<p class="border-b border-line py-2 text-sm last:border-0 break-words"><strong>{{ $x['employee'] }}</strong> · {{ $x['program'] }} · {{ __('ben::ben.exception.'.$x['issue']) }}</p>@empty<x-ui.empty-state icon="check-circle" :title="__('ben::ben.ui.no_exception')" :description="__('ben::ben.ui.no_exception_body')" />@endforelse</x-ui.card>
+    @else<x-ui.card><x-ui.empty-state icon="scale" :title="__('ben::ben.ui.no_period')" :description="__('ben::ben.ui.no_period_body')" /></x-ui.card>@endif
+</x-layouts.management>

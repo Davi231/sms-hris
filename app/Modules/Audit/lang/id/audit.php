@@ -1,0 +1,35 @@
+<?php
+
+return [
+    'ui' => [
+        'title' => 'Audit log',
+        'description' => 'Jejak aksi kritis dan security log. Hanya baca; entri tidak dapat diubah atau dihapus. Pembacaan, ekspor, dan tinjauan ikut dicatat.',
+        'time' => 'Waktu',
+        'actor' => 'Aktor',
+        'action' => 'Aksi',
+        'object' => 'Objek',
+        'result' => 'Hasil',
+        'critical' => 'Kritis',
+        'critical_only' => 'Hanya kritis',
+        'all' => 'Semua',
+        'domain' => 'Domain',
+        'from' => 'Dari tanggal',
+        'to' => 'Sampai tanggal',
+        'export' => 'Ekspor CSV',
+        'export_note' => 'Ekspor hanya memuat entri yang boleh Anda lihat, rahasia disamarkan, IP dimasker, dan tercatat sebagai aksi kritis.',
+        'review' => 'Catat tinjauan',
+        'review_note' => 'Catatan tinjauan',
+        'review_record' => 'Catat tinjauan',
+        'review_recorded' => 'Tinjauan tercatat.',
+        'entry' => 'Entri audit',
+        'scope' => 'Scope',
+        'correlation' => 'ID korelasi',
+        'metadata' => 'Metadata (disamarkan)',
+        'back' => 'Kembali ke audit log',
+    ],
+    'result' => [
+        'success' => 'Berhasil',
+        'denied' => 'Ditolak',
+        'failed' => 'Gagal',
+    ],
+];
