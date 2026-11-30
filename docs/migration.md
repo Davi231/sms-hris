@@ -34,6 +34,20 @@ Bekukan perubahan di sistem lama → cadangkan database dan berkas privat → im
 ## Sebelum produksi
 Jadwalkan `php artisan schedule:run` (tiap menit; termasuk `off:apply`, `trn:remind`, `hlp:escalate`, `rpt:prune`) dan pekerja antrean `queue:work` (ekspor laporan, notifikasi). `upload_max_filesize` minimal 6M. Isi `public/brand/` dengan logo resmi. Pastikan tidak ada akun uji (`uji.*`) maupun akun `DevAccountSeeder` (`*@sms-hris.test`) di database produksi, dan role diaktifkan lewat reviu dua orang.
 
-Akun dev: `php artisan db:seed --class=DevAccountSeeder` membuat satu akun per role (`superadmin`, `hr`, `payroll`, `karyawan`, dan seterusnya; daftar di `database/seeders/DevAccountSeeder.php`), password `123`. Hanya berjalan di environment `local`/`testing` dan tidak ikut `db:seed` biasa.
+### Akun dan data uji di dev
+Akun dev: `php artisan db:seed --class=DevAccountSeeder` membuat satu akun per role (`superadmin`, `hr`, `payroll`, `karyawan`, dan seterusnya; daftar di `database/seeders/DevAccountSeeder.php`), password `123`. Berjalan di environment `local`/`testing` (di server hanya sebagai server demo, lihat di atas) dan tidak ikut `db:seed` biasa.
 
 Data dummy dev: `php artisan db:seed --class=DemoDataSeeder` (ikut menjalankan `DevAccountSeeder`) membuat klien, proyek, site, tujuh karyawan (`karyawan`..`karyawan7`, password `123`) dengan riwayat absensi sejak tanggal 1 bulan lalu, jadwal 30 hari ke depan, dan contoh data tiap menu. `DEMO_LAT=.. DEMO_LNG=..` di depan perintah memindahkan titik site. Dijalankan lagi hanya memperpanjang jadwal. Datanya tercatat di audit dan tidak dirancang untuk dihapus satu per satu; jangan dijalankan di database yang akan dipakai go-live.
+
+### Server demo untuk client
+Server online khusus uji, `APP_ENV=production`, database terpisah dan masih kosong yang **akan dibuang** (data demo tidak dapat dihapus satu per satu). Wajib HTTPS (lokasi absensi hanya tersedia di HTTPS), `APP_DEBUG=false`.
+
+1. `.env`: `DEMO_SERVER=true`, `DEMO_PASSWORD=` (minimal 12 karakter, dipakai semua akun demo), `SEED_ADMIN_PASSWORD=`, opsional `DEMO_LAT`/`DEMO_LNG`.
+2. `php artisan config:clear && php artisan migrate --force && php artisan db:seed --force`
+3. `php artisan db:seed --class=DemoDataSeeder --force`
+4. Kembalikan `DEMO_SERVER=false`, lalu `php artisan config:cache`.
+
+Seeder menolak bila `DEMO_SERVER` mati, password lemah, atau database sudah berisi akun, karyawan, atau klien asli. Menjalankan ulang (saat jadwal habis) hanya memperpanjang jadwal dan tidak mengganti password akun yang sudah ada.
+
+### Penghalang go-live: satu Super Admin buntu
+`rbac:bootstrap-admin` hanya membuat satu Super Admin. Penugasan role kritis (termasuk Super Admin kedua) harus disetujui orang lain pemegang `RBAC.approve`, yang hanya ada pada Super Admin; jadi tidak pernah dapat disetujui. Perlu jalur dua admin pertama sebelum go-live (belum dibuat, DEC-08).

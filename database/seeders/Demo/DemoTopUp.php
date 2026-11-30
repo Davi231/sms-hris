@@ -38,7 +38,7 @@ final class DemoTopUp
 
     private function moveSite(): void
     {
-        if (! getenv('DEMO_LAT') || ! getenv('DEMO_LNG')) {
+        if (! DemoContext::pointGiven()) {
             return;
         }
 

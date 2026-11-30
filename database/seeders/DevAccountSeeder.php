@@ -16,25 +16,23 @@ use App\Modules\Rbac\Models\RoleVersion;
 use App\Modules\Rbac\Support\AccessChange;
 use App\Support\Audit\AuditLogger;
 use App\Support\Time\BusinessDate;
+use Database\Seeders\Demo\DemoGate;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
 /**
- * KHUSUS DEV: satu akun per role dengan username sederhana dan password "123", untuk mencoba semua portal.
+ * KHUSUS DEV DAN SERVER DEMO: satu akun per role dengan username sederhana, untuk mencoba semua portal.
  * Jalankan sendiri, tidak ikut `db:seed` biasa:
  *
  *   php artisan db:seed --class=DevAccountSeeder
  *
- * Menolak berjalan di luar environment local/testing, karena password-nya lemah dan role diaktifkan tanpa
- * reviu orang kedua (DEC-08). Aman dijalankan berulang: akun yang sudah ada tidak direset, dan akun lain
- * yang kebetulan memakai username yang sama tidak disentuh. Role yang sudah aktif tidak diubah.
+ * Di local/testing password "123"; di server hanya bila diizinkan DemoGate (DEMO_SERVER, DEMO_PASSWORD, database
+ * tanpa data asli), karena role diaktifkan tanpa reviu orang kedua (DEC-08). Aman dijalankan berulang: akun yang
+ * sudah ada tidak direset, dan akun lain yang kebetulan memakai username yang sama tidak disentuh. Role yang sudah
+ * aktif tidak diubah.
  */
 class DevAccountSeeder extends Seeder
 {
-    public const PASSWORD = '123';
-
-    private const DOMAIN = '@sms-hris.test';
-
     /** Kunci role => username. */
     public const ACCOUNTS = [
         'super_admin' => 'superadmin',
@@ -67,9 +65,16 @@ class DevAccountSeeder extends Seeder
     /** Karyawan yang diutamakan untuk akun `karyawan` (diisi DemoDataSeeder). */
     public ?int $employeeId = null;
 
+    /** Dipanggil DemoDataSeeder: database sudah diperiksa, dan proyek untuk akun klien dibuat sesudahnya. */
+    public bool $withinDemo = false;
+
     public function run(): void
     {
-        $this->assertEnvironment();
+        DemoGate::password();
+
+        if (! $this->withinDemo) {
+            DemoGate::assertDisposableDatabase();
+        }
 
         app(RbacSeeder::class)->run();
 
@@ -87,14 +92,16 @@ class DevAccountSeeder extends Seeder
             AccessChange::apply($changed);
         });
 
-        $this->command?->table(['Role', 'Username', 'Password'], collect(self::ACCOUNTS)->map(fn ($username, $key) => [RoleMatrix::roles()[$key]['name'], $username, self::PASSWORD])->values()->all());
-        $this->command?->warn('Hanya untuk dev. Hapus atau nonaktifkan sebelum go-live atau sebelum server dapat diakses orang lain.');
+        // Password server tidak dicetak: sudah ada di .env dan tidak boleh tertinggal di log.
+        $password = DemoGate::onServer() ? '(DEMO_PASSWORD)' : DemoGate::password();
+        $this->command?->table(['Role', 'Username', 'Password'], collect(self::ACCOUNTS)->map(fn ($username, $key) => [RoleMatrix::roles()[$key]['name'], $username, $password])->values()->all());
+        $this->command?->warn('Hanya untuk dev atau server demo. Buang database ini sebelum sistem dipakai sungguhan.');
     }
 
     /** Akun dev tambahan (mis. karyawan2) dengan pola yang sama. Null bila username/email milik akun lain. */
     public function accountFor(string $username, string $key, string $name): ?User
     {
-        $this->assertEnvironment();
+        DemoGate::password();
 
         return DB::transaction(function () use ($username, $key, $name) {
             $changed = [];
@@ -133,17 +140,10 @@ class DevAccountSeeder extends Seeder
         return $user;
     }
 
-    private function assertEnvironment(): void
-    {
-        if (! app()->environment('local', 'testing')) {
-            throw new \RuntimeException('DevAccountSeeder hanya untuk environment local atau testing.');
-        }
-    }
-
     /** Akun baru, atau akun buatan seeder ini sebelumnya. Null bila username/email milik akun lain. */
     private function account(string $username, string $key, string $name): ?User
     {
-        $email = $username.self::DOMAIN;
+        $email = $username.DemoGate::DOMAIN;
         $matches = User::withTrashed()->whereRaw('lower(username) = ?', [$username])->orWhereRaw('lower(email) = ?', [$email])->get();
 
         if ($matches->isNotEmpty()) {
@@ -152,7 +152,7 @@ class DevAccountSeeder extends Seeder
             return $matches->count() === 1 && ! $user->trashed() && $user->username === $username && $user->email === $email ? $user : null;
         }
 
-        $user = new User(['name' => $name, 'email' => $email, 'password' => self::PASSWORD]); // di-hash oleh cast 'hashed'
+        $user = new User(['name' => $name, 'email' => $email, 'password' => DemoGate::password()]); // di-hash oleh cast 'hashed'
         $user->forceFill([
             'username' => $username, 'status' => UserStatus::Active, 'must_change_password' => false, 'status_changed_at' => now(),
             'account_type' => $key === 'applicant' ? AccountType::Applicant : AccountType::Staff,
@@ -193,7 +193,9 @@ class DevAccountSeeder extends Seeder
         };
 
         if ($scope === 'project' && $ref === null) {
-            $this->command?->warn("{$user->username}: belum ada proyek aktif, jadi belum diberi akses. Jalankan seeder lagi setelah proyek dibuat.");
+            if (! $this->withinDemo) {
+                $this->command?->warn("{$user->username}: belum ada proyek aktif, jadi belum diberi akses. Jalankan seeder lagi setelah proyek dibuat.");
+            }
 
             return false;
         }

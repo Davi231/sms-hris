@@ -146,18 +146,32 @@ final class DemoContext
     public static function location(): array
     {
         return [
-            'latitude' => (float) (getenv('DEMO_LAT') ?: -6.1753924),
-            'longitude' => (float) (getenv('DEMO_LNG') ?: 106.8271528),
-            'radius' => (int) (getenv('DEMO_RADIUS') ?: 200),
+            'latitude' => (float) (self::setting('DEMO_LAT', 'latitude') ?? -6.1753924),
+            'longitude' => (float) (self::setting('DEMO_LNG', 'longitude') ?? 106.8271528),
+            'radius' => (int) (self::setting('DEMO_RADIUS', 'radius') ?? 200),
         ];
+    }
+
+    public static function pointGiven(): bool
+    {
+        return self::setting('DEMO_LAT', 'latitude') !== null && self::setting('DEMO_LNG', 'longitude') !== null;
+    }
+
+    /** Dari baris perintah (menang) atau dari .env lewat config, juga saat config di-cache. */
+    private static function setting(string $variable, string $key): ?string
+    {
+        $value = getenv($variable) ?: config('hris.demo.'.$key);
+
+        return $value === null || $value === '' || $value === false ? null : (string) $value;
     }
 
     public function summary(): void
     {
         $this->console?->newLine();
-        $this->console?->table(['Username (password 123)', 'Karyawan', 'Untuk diuji'], collect(self::PEOPLE)->map(fn (array $p, string $u) => [$u, $p[0], $p[3]])->values()->all());
+        $password = DemoGate::onServer() ? 'DEMO_PASSWORD' : DemoGate::password();
+        $this->console?->table(['Username (password '.$password.')', 'Karyawan', 'Untuk diuji'], collect(self::PEOPLE)->map(fn (array $p, string $u) => [$u, $p[0], $p[3]])->values()->all());
         $at = self::location();
         $this->console?->info("Titik site demo: {$at['latitude']}, {$at['longitude']} (radius {$at['radius']} m). Di luar radius, absensi tetap tercatat dan ditandai untuk ditinjau.");
-        $this->console?->warn('Data contoh, hanya untuk dev. Jangan dipakai di produksi.');
+        $this->console?->warn('Data contoh, hanya untuk dev atau server demo. Buang database ini sebelum sistem dipakai sungguhan.');
     }
 }

@@ -6,6 +6,7 @@ use App\Modules\Client\Models\Client;
 use Database\Seeders\Demo\DemoActors;
 use Database\Seeders\Demo\DemoAttendance;
 use Database\Seeders\Demo\DemoContext;
+use Database\Seeders\Demo\DemoGate;
 use Database\Seeders\Demo\DemoHiring;
 use Database\Seeders\Demo\DemoMonthClose;
 use Database\Seeders\Demo\DemoServices;
@@ -16,7 +17,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /**
- * KHUSUS DEV: data dummy untuk semua menu, dengan riwayat absensi dari awal bulan lalu dan jadwal 30 hari ke depan.
+ * KHUSUS DEV DAN SERVER DEMO (lihat DemoGate): data dummy untuk semua menu, dengan riwayat absensi dari awal bulan lalu dan jadwal 30 hari ke depan.
  *
  *   php artisan db:seed --class=DemoDataSeeder
  *   DEMO_LAT=-6.2 DEMO_LNG=106.8 php artisan db:seed --class=DemoDataSeeder   # titik site di lokasi Anda
@@ -30,9 +31,8 @@ class DemoDataSeeder extends Seeder
 {
     public function run(): void
     {
-        if (! app()->environment('local', 'testing')) {
-            throw new \RuntimeException('DemoDataSeeder hanya untuk environment local atau testing.');
-        }
+        DemoGate::password(); // menolak lebih dulu bila lingkungan ini tidak boleh diisi data demo
+        DemoGate::assertDisposableDatabase();
 
         $clock = Carbon::getTestNow();
 

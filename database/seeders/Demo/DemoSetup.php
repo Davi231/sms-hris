@@ -172,6 +172,7 @@ final class DemoSetup
         }
 
         $this->accounts->employeeId = $this->demo->employees['karyawan']->id;
+        $this->accounts->withinDemo = true;
         $this->accounts->run();
 
         foreach (DemoContext::PEOPLE as $username => [$name]) {
